@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f1e6" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<title>明朝那些事儿 · 当年明月</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+:root{
+  --bg:#f3ecdd; --paper:#f9f4e8; --surface:#fffaf0; --text:#33291a;
+  --muted:#8a7a63; --accent:#9c2f2f; --soft:#f0dfd2; --border:#e2d5bf;
+  --fs:19px; --lh:1.9; --ff:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+}
+body.sepia{ --bg:#e7d5b5; --paper:#f0e2c6; --surface:#f5e9d0; --text:#40301a; --muted:#84693f; --accent:#8a3b12; --soft:#e8d2ae; --border:#d5bf97; }
+body.night{ --bg:#131110; --paper:#1b1815; --surface:#221e1a; --text:#d8cfc0; --muted:#8d8172; --accent:#d99a5b; --soft:#332a20; --border:#37302a; }
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--ff); overscroll-behavior-y:none;}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer;}
+#app{height:100%; display:flex; flex-direction:column;}
+header{
+  flex:0 0 auto; display:flex; align-items:center; gap:4px;
+  padding:6px 8px; padding-top:calc(6px + env(safe-area-inset-top));
+  background:var(--surface); border-bottom:1px solid var(--border); z-index:30;
+}
+header .title{flex:1; min-width:0; font-size:15px; font-weight:700; letter-spacing:.05em;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 4px;}
+header .title small{font-weight:400; color:var(--muted); font-size:12px; margin-left:6px;}
+.hbtn{width:38px; height:38px; border-radius:10px; font-size:18px; display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+.hbtn:active{background:var(--soft);}
+#progress{position:fixed; top:0; left:0; height:2.5px; width:0; background:var(--accent); z-index:60; transition:width .2s;}
+main{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative;}
+#content{max-width:44em; margin:0 auto; padding:26px 22px 40px; font-size:var(--fs); line-height:var(--lh);}
+#content h1{font-size:1.45em; line-height:1.5; margin:.2em 0 .4em; letter-spacing:.03em;}
+#content .vol-tag{color:var(--accent); font-size:.78em; letter-spacing:.25em; margin-bottom:.2em;}
+#content p{margin:0 0 .95em; text-align:justify;}
+#content p.sub{color:var(--accent); font-weight:700; margin:1.6em 0 .9em;}
+#content p.poem{padding:.55em .9em; border-left:3px solid var(--border); color:var(--muted); white-space:pre-line; line-height:1.8;}
+#content .meta{color:var(--muted); font-size:.75em; margin-bottom:1.8em;}
+#chapnav{max-width:44em; margin:0 auto; padding:0 22px calc(46px + env(safe-area-inset-bottom)); display:flex; gap:12px;}
+#chapnav button{
+  flex:1; padding:13px 8px; border-radius:12px; background:var(--surface);
+  border:1px solid var(--border); font-size:15px; color:var(--accent);
+}
+#chapnav button:disabled{opacity:.35;}
+/* home */
+.home-hero{padding:26px 4px 10px; text-align:center;}
+.home-hero h1{font-size:30px !important; letter-spacing:.12em; margin:.3em 0 !important;}
+.home-hero .author{color:var(--muted); letter-spacing:.3em; font-size:14px;}
+.home-card{background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; margin:16px 0;}
+.home-card .label{color:var(--muted); font-size:13px; margin-bottom:6px;}
+.home-card .where{font-size:17px; font-weight:700; margin-bottom:12px;}
+.home-card .go{display:block; width:100%; text-align:center; background:var(--accent); color:#fff; border-radius:10px; padding:12px; font-size:16px;}
+.home-tip{color:var(--muted); font-size:13px; line-height:1.8; margin:14px 4px;}
+/* toc drawer */
+#overlay{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:40; opacity:0; pointer-events:none; transition:opacity .2s;}
+body.drawer-open #overlay{opacity:1; pointer-events:auto;}
+#drawer{
+  position:fixed; top:0; bottom:0; left:0; width:min(85vw,340px); z-index:50;
+  background:var(--surface); transform:translateX(-105%); transition:transform .22s ease;
+  display:flex; flex-direction:column; box-shadow:4px 0 24px rgba(0,0,0,.18);
+}
+body.drawer-open #drawer{transform:none;}
+#drawer .dhead{padding:16px 16px 10px; padding-top:calc(16px + env(safe-area-inset-top)); border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px;}
+#drawer .dhead strong{flex:1; font-size:16px;}
+#drawer .dhead button{color:var(--accent); font-size:14px; padding:6px 8px;}
+#toc{flex:1; overflow-y:auto; padding:8px 10px calc(30px + env(safe-area-inset-bottom));}
+.tv{margin-bottom:4px;}
+.tv>button{width:100%; text-align:left; padding:11px 10px; border-radius:9px; font-weight:700; font-size:15px; display:flex; justify-content:space-between;}
+.tv>button small{color:var(--muted); font-weight:400;}
+.tv.open>button{color:var(--accent); background:var(--soft);}
+.tc{display:none; padding:2px 0 6px 10px;}
+.tv.open .tc{display:block;}
+.tc button{width:100%; text-align:left; padding:9px 10px; border-radius:8px; font-size:14px; line-height:1.5; color:var(--text);}
+.tc button.active{color:var(--accent); background:var(--soft); font-weight:700;}
+/* search */
+#searchbar{display:none; flex:1; gap:6px; align-items:center; min-width:0;}
+body.searching #searchbar{display:flex;}
+body.searching header .title, body.searching #btnToc, body.searching #btnHome, body.searching #btnFont, body.searching #btnTheme{display:none;}
+#searchbar input{
+  flex:1; min-width:0; height:38px; border:1px solid var(--border); border-radius:10px;
+  background:var(--paper); padding:0 12px; font-size:15px; color:var(--text); font-family:inherit;
+}
+#searchbar .sbtn{padding:8px 10px; color:var(--accent); font-size:14px; flex:0 0 auto;}
+.sresult{border-bottom:1px solid var(--border); padding:13px 2px; display:block; width:100%; text-align:left;}
+.sresult b{color:var(--accent); font-size:14px; display:block; margin-bottom:4px;}
+.sresult span{font-size:14px; color:var(--muted); line-height:1.7;}
+.sresult em{font-style:normal; color:var(--accent); font-weight:700;}
+/* settings sheet */
+#sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:55; background:var(--surface);
+  border-radius:18px 18px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.2);
+  padding:18px 20px calc(22px + env(safe-area-inset-bottom));
+  transform:translateY(110%); transition:transform .22s ease;
+}
+body.sheet-open #sheet{transform:none;}
+body.sheet-open #overlay{opacity:1; pointer-events:auto;}
+.row{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+.row:last-child{margin-bottom:0;}
+.row .rlabel{width:52px; color:var(--muted); font-size:14px; flex:0 0 auto;}
+.seg{flex:1; display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden;}
+.seg button{flex:1; padding:10px 4px; font-size:14px; background:var(--paper);}
+.seg button.on{background:var(--accent); color:#fff;}
+.fs-btn{width:52px; padding:10px 0; border:1px solid var(--border); border-radius:10px; background:var(--paper); font-size:16px;}
+#fsVal{flex:1; text-align:center; color:var(--muted); font-size:14px;}
+#loading{position:fixed; inset:0; z-index:70; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity .3s;}
+#loading .lt{font-size:22px; letter-spacing:.2em; font-weight:700;}
+#loading .ls{color:var(--muted); font-size:13px;}
+#loading.gone{opacity:0; pointer-events:none;}
+mark{background:var(--soft); color:var(--accent); padding:0 1px; border-radius:2px;}
+#toast{position:fixed; left:50%; bottom:calc(80px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:80;
+  background:rgba(40,30,20,.88); color:#f5eddc; padding:10px 18px; border-radius:999px; font-size:13px;
+  opacity:0; pointer-events:none; transition:opacity .25s; max-width:86vw; text-align:center;}
+#toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="loading"><div class="lt">明朝那些事儿</div><div class="ls" id="loadState">正在加载全书…</div></div>
+<div id="app">
+  <header>
+    <button class="hbtn" id="btnToc" aria-label="目录">☰</button>
+    <button class="hbtn" id="btnHome" aria-label="首页">⌂</button>
+    <div class="title" id="hTitle">明朝那些事儿<small>当年明月</small></div>
+    <div id="searchbar">
+      <input id="sInput" type="search" placeholder="搜索全书内容…" enterkeyhint="search" />
+      <button class="sbtn" id="sGo">搜索</button>
+      <button class="sbtn" id="sClose">取消</button>
+    </div>
+    <button class="hbtn" id="btnSearch" aria-label="搜索">⌕</button>
+    <button class="hbtn" id="btnFont" aria-label="字号与主题">A<small style="font-size:11px">a</small></button>
+    <button class="hbtn" id="btnTheme" aria-label="切换主题">◐</button>
+  </header>
+  <main id="main"><div id="content"></div><div id="chapnav">
+    <button id="btnPrev">上一章</button><button id="btnNext">下一章</button>
+  </div></main>
+</div>
+<div id="overlay"></div>
+<nav id="drawer">
+  <div class="dhead"><strong>目录</strong><button id="tocHome">返回首页</button><button id="tocClose">关闭</button></div>
+  <div id="toc"></div>
+</nav>
+<div id="sheet">
+  <div class="row"><span class="rlabel">字号</span>
+    <button class="fs-btn" id="fsMinus">A−</button><span id="fsVal"></span><button class="fs-btn" id="fsPlus">A＋</button>
+  </div>
+  <div class="row"><span class="rlabel">主题</span>
+    <div class="seg" id="themeSeg">
+      <button data-t="">纸色</button><button data-t="sepia">护眼</button><button data-t="night">夜间</button>
+    </div>
+  </div>
+  <div class="row"><span class="rlabel">字体</span>
+    <div class="seg" id="fontSeg">
+      <button data-f="serif">宋体</button><button data-f="sans">黑体</button>
+    </div>
+  </div>
+  <div class="row"><span class="rlabel">行距</span>
+    <div class="seg" id="lhSeg">
+      <button data-l="1.7">紧凑</button><button data-l="1.9">适中</button><button data-l="2.15">宽松</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const KEY="ming-mobile-v1";
+const $=id=>document.getElementById(id);
+const store={
+  get(){ try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch{return{}} },
+  set(patch){ localStorage.setItem(KEY, JSON.stringify({...this.get(),...patch})); }
+};
+let BOOK=null, cur=-1, paras=[];
+
+/* ---------- settings ---------- */
+function applySettings(){
+  const s=store.get();
+  document.body.classList.remove("sepia","night");
+  if(s.theme) document.body.classList.add(s.theme);
+  const fs=s.fs||19;
+  document.documentElement.style.setProperty("--fs", fs+"px");
+  document.documentElement.style.setProperty("--lh", s.lh||1.9);
+  document.documentElement.style.setProperty("--ff", s.font==="sans"
+    ? '"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",sans-serif'
+    : '"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif');
+  $("fsVal").textContent=fs+" px";
+  document.querySelectorAll("#themeSeg button").forEach(b=>b.classList.toggle("on",(b.dataset.t||"")===(s.theme||"")));
+  document.querySelectorAll("#fontSeg button").forEach(b=>b.classList.toggle("on",b.dataset.f===(s.font||"serif")));
+  document.querySelectorAll("#lhSeg button").forEach(b=>b.classList.toggle("on",b.dataset.l===String(s.lh||1.9)));
+  const meta=document.querySelector('meta[name="theme-color"]');
+  meta.content = s.theme==="night" ? "#131110" : s.theme==="sepia" ? "#f0e2c6" : "#f9f4e8";
+}
+
+/* ---------- rendering ---------- */
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function chapterHTML(c, hl){
+  let h='<div class="vol-tag">'+esc(c.volLabel)+'</div><h1>'+esc(c.title)+'</h1>'
+    +'<div class="meta">原书第 '+c.page+' 页 · 约 '+c.paras.join("").length+' 字</div>';
+  c.paras.forEach((p,i)=>{
+    let cls="", txt=p;
+    if(/^【.+】$/.test(p)) cls=' class="sub"';
+    else if(p.startsWith("〖")||/相信未来/.test(p)&&p.length<400&&cur===BOOK.chapters.length-1) cls=' class="poem"';
+    let body=esc(txt);
+    if(hl && txt.includes(hl)){
+      body=esc(txt).split(esc(hl)).join("<mark>"+esc(hl)+"</mark>");
+    }
+    h+="<p"+cls+' data-i="'+i+'">'+body+"</p>";
+  });
+  return h;
+}
+
+function setNav(){
+  $("btnPrev").disabled = cur<=0;
+  $("btnNext").disabled = cur>=BOOK.chapters.length-1;
+  $("btnPrev").textContent = cur>0 ? "上一章" : "已是第一章";
+  $("btnNext").textContent = cur<BOOK.chapters.length-1 ? "下一章" : "全书完";
+}
+
+function showChapter(idx, paraIdx, hl, keepScroll){
+  cur=idx;
+  const c=BOOK.chapters[idx];
+  $("content").innerHTML=chapterHTML(c, hl);
+  $("chapnav").style.display="flex";
+  $("hTitle").innerHTML=esc(c.volLabel)+" · "+esc(c.title);
+  setNav();
+  markToc();
+  if(paraIdx>0){
+    const el=$("content").querySelector('p[data-i="'+paraIdx+'"]');
+    if(el){ $("main").scrollTop=el.offsetTop-70; }
+  } else if(!keepScroll){ $("main").scrollTop=0; }
+  savePos();
+  location.hash = paraIdx>0 ? "#c"+idx+"p"+paraIdx : "#c"+idx;
+}
+
+function showHome(){
+  cur=-1;
+  const s=store.get();
+  let resume="";
+  if(typeof s.ci==="number" && BOOK.chapters[s.ci]){
+    const c=BOOK.chapters[s.ci];
+    resume='<div class="home-card"><div class="label">上次读到</div><div class="where">'
+      +esc(c.volLabel)+" · "+esc(c.title)+'</div><button class="go" id="resumeGo">继续阅读</button></div>';
+  }
+  $("content").innerHTML=
+    '<div class="home-hero"><h1>明朝那些事儿</h1><div class="author">当年明月 · 著</div></div>'
+    +resume
+    +'<div class="home-card"><div class="label">全书</div><div class="where">七部 · '+BOOK.chapters.length+' 章 · 约 139 万字</div>'
+    +'<button class="go" id="startGo">从第一部开始读</button></div>'
+    +'<div class="home-tip">点左上角 ☰ 打开目录，⌕ 搜索全书。<br>阅读进度自动保存，下次打开接着读。<br>本书已支持离线：加载一次后，没有网络也能看。</div>';
+  $("chapnav").style.display="none";
+  $("hTitle").innerHTML='明朝那些事儿<small>当年明月</small>';
+  $("main").scrollTop=0;
+  markToc();
+  const r=$("resumeGo"); if(r) r.onclick=()=>showChapter(s.ci, s.pi||0);
+  $("startGo").onclick=()=>showChapter(0,0);
+  location.hash="";
+}
+
+function savePos(){
+  if(cur<0) return;
+  const main=$("main");
+  let pi=0;
+  const ps=$("content").querySelectorAll("p[data-i]");
+  for(const el of ps){
+    if(el.offsetTop <= main.scrollTop+90) pi=Number(el.dataset.i); else break;
+  }
+  store.set({ci:cur, pi});
+  const c=BOOK.chapters[cur];
+  const ratio=(cur + pi/Math.max(1,c.paras.length))/BOOK.chapters.length;
+  $("progress").style.width=(ratio*100).toFixed(2)+"%";
+}
+
+/* ---------- toc ---------- */
+function buildToc(){
+  const t=$("toc"); t.innerHTML="";
+  BOOK.volumes.forEach(v=>{
+    const wrap=document.createElement("div"); wrap.className="tv"; wrap.dataset.v=v.id;
+    const chs=BOOK.chapters.filter(c=>c.vol===v.id);
+    const b=document.createElement("button");
+    b.innerHTML=esc(v.label)+"<small>"+chs.length+" 章</small>";
+    b.onclick=()=>wrap.classList.toggle("open");
+    const list=document.createElement("div"); list.className="tc";
+    chs.forEach(c=>{
+      const cb=document.createElement("button");
+      cb.textContent=c.title; cb.dataset.ci=c.id;
+      cb.onclick=()=>{ closeDrawer(); showChapter(c.id,0); };
+      list.appendChild(cb);
+    });
+    wrap.appendChild(b); wrap.appendChild(list); t.appendChild(wrap);
+  });
+}
+function markToc(){
+  const c=cur>=0?BOOK.chapters[cur]:null;
+  document.querySelectorAll(".tv").forEach(el=>{
+    el.classList.toggle("open", !!c && Number(el.dataset.v)===c.vol);
+  });
+  document.querySelectorAll(".tc button").forEach(el=>{
+    el.classList.toggle("active", !!c && Number(el.dataset.ci)===c.id);
+  });
+  const act=document.querySelector(".tc button.active");
+  if(act && document.body.classList.contains("drawer-open")) act.scrollIntoView({block:"center"});
+}
+function openDrawer(){ document.body.classList.remove("sheet-open"); document.body.classList.add("drawer-open"); markToc(); }
+function closeDrawer(){ document.body.classList.remove("drawer-open"); }
+
+/* ---------- search ---------- */
+function openSearch(){
+  document.body.classList.add("searching");
+  $("sInput").focus();
+}
+function closeSearch(){
+  document.body.classList.remove("searching");
+  $("sInput").value="";
+  if(cur>=0) showChapter(cur, store.get().pi||0, null, true); else showHome();
+}
+function doSearch(){
+  const q=$("sInput").value.trim();
+  if(!q) return;
+  $("sInput").blur();
+  const hits=[];
+  for(const c of BOOK.chapters){
+    c.paras.forEach((p,i)=>{
+      const at=p.indexOf(q);
+      if(at>=0) hits.push({c,i,at,p});
+    });
+    if(hits.length>=200) break;
+  }
+  $("chapnav").style.display="none";
+  $("hTitle").textContent="搜索";
+  if(!hits.length){ $("content").innerHTML='<p style="color:var(--muted)">没有找到「'+esc(q)+"」</p>"; return; }
+  let h='<div class="meta">找到 '+hits.length+' 处「'+esc(q)+"」</div>";
+  hits.slice(0,120).forEach((hit,k)=>{
+    const s=Math.max(0,hit.at-18), e=Math.min(hit.p.length, hit.at+q.length+30);
+    const snip=(s>0?"…":"")+esc(hit.p.slice(s,hit.at))+"<em>"+esc(q)+"</em>"+esc(hit.p.slice(hit.at+q.length,e))+(e<hit.p.length?"…":"");
+    h+='<button class="sresult" data-k="'+k+'"><b>'+esc(hit.c.volLabel)+" · "+esc(hit.c.title)+"</b><span>"+snip+"</span></button>";
+  });
+  $("content").innerHTML=h;
+  $("main").scrollTop=0;
+  $("content").querySelectorAll(".sresult").forEach(btn=>{
+    btn.onclick=()=>{
+      const hit=hits[Number(btn.dataset.k)];
+      document.body.classList.remove("searching");
+      showChapter(hit.c.id, hit.i, q);
+    };
+  });
+}
+
+/* ---------- toast ---------- */
+let toastTimer=null;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ---------- events ---------- */
+$("btnToc").onclick=openDrawer;
+$("tocClose").onclick=closeDrawer;
+$("tocHome").onclick=()=>{ closeDrawer(); showHome(); };
+$("btnHome").onclick=showHome;
+$("overlay").onclick=()=>{ closeDrawer(); document.body.classList.remove("sheet-open"); };
+$("btnSearch").onclick=openSearch;
+$("sClose").onclick=closeSearch;
+$("sGo").onclick=doSearch;
+$("sInput").addEventListener("keydown",e=>{ if(e.key==="Enter") doSearch(); });
+$("btnFont").onclick=()=>{ closeDrawer(); document.body.classList.toggle("sheet-open"); };
+$("btnTheme").onclick=()=>{
+  const order=["","sepia","night"];
+  const s=store.get(); const i=order.indexOf(s.theme||"");
+  store.set({theme:order[(i+1)%3]}); applySettings();
+};
+$("fsMinus").onclick=()=>{ const s=store.get(); store.set({fs:Math.max(14,(s.fs||19)-1)}); applySettings(); savePos(); };
+$("fsPlus").onclick=()=>{ const s=store.get(); store.set({fs:Math.min(28,(s.fs||19)+1)}); applySettings(); savePos(); };
+$("themeSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; store.set({theme:b.dataset.t}); applySettings(); });
+$("fontSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; store.set({font:b.dataset.f}); applySettings(); });
+$("lhSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; store.set({lh:Number(b.dataset.l)}); applySettings(); });
+$("btnPrev").onclick=()=>{ if(cur>0) showChapter(cur-1,0); };
+$("btnNext").onclick=()=>{ if(cur<BOOK.chapters.length-1) showChapter(cur+1,0); };
+let scrollTick=false;
+$("main").addEventListener("scroll",()=>{
+  if(scrollTick) return; scrollTick=true;
+  requestAnimationFrame(()=>{ scrollTick=false; savePos(); });
+},{passive:true});
+window.addEventListener("hashchange",()=>routeFromHash());
+
+function routeFromHash(){
+  const m=location.hash.match(/^#c(\d+)(?:p(\d+))?$/);
+  if(m){
+    const ci=Math.min(BOOK.chapters.length-1, Number(m[1]));
+    showChapter(ci, Number(m[2]||0));
+  } else if(cur>=0 && !document.body.classList.contains("searching")){
+    showHome();
+  }
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  applySettings();
+  try{
+    const res=await fetch("book.json");
+    BOOK=await res.json();
+  }catch(err){
+    $("loadState").textContent="加载失败：请通过链接（http/https）打开本书";
+    return;
+  }
+  buildToc();
+  $("loading").classList.add("gone");
+  const s=store.get();
+  const m=location.hash.match(/^#c(\d+)(?:p(\d+))?$/);
+  if(m){ showChapter(Math.min(BOOK.chapters.length-1,Number(m[1])), Number(m[2]||0)); }
+  else if(typeof s.ci==="number" && BOOK.chapters[s.ci]){ showChapter(s.ci, s.pi||0); }
+  else showHome();
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+}
+boot();
+</script>
+</body>
+</html>
